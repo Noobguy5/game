@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catch The Hearts 💗</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+  overflow:hidden;
+  background:radial-gradient(circle at center,#1a0026,#000);
+  color:white;
+}
+
+/* UI PANEL */
+#ui{
+  position:absolute;
+  top:20px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:12px 30px;
+  border-radius:30px;
+  background:rgba(255,79,129,0.2);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,79,129,0.6);
+  box-shadow:0 0 20px rgba(255,79,129,0.6);
+  font-weight:600;
+  font-size:18px;
+  z-index:10;
+}
+
+/* Basket */
+#basket{
+  position:absolute;
+  bottom:40px;
+  width:130px;
+  height:25px;
+  background:linear-gradient(90deg,#ff4f81,#ff77a9);
+  border-radius:25px;
+  left:50%;
+  transform:translateX(-50%);
+  box-shadow:0 0 25px #ff4f81,0 0 60px #ff4f81;
+  transition:left 0.05s linear;
+}
+
+/* Hearts */
+.heart{
+  position:absolute;
+  font-size:30px;
+  text-shadow:0 0 15px #ff4f81,0 0 25px #ff4f81;
+  pointer-events:none;
+}
+
+/* Floating +1 */
+.plusOne{
+  position:absolute;
+  color:#ff77a9;
+  font-weight:700;
+  animation:floatUp 0.8s ease forwards;
+}
+
+@keyframes floatUp{
+  from{opacity:1;transform:translateY(0);}
+  to{opacity:0;transform:translateY(-40px);}
+}
+
+/* Reward Popup */
+#reward{
+  position:absolute;
+  top:100px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:10px 25px;
+  border-radius:25px;
+  background:#ff4f81;
+  box-shadow:0 0 20px #ff4f81;
+  display:none;
+  font-weight:600;
+}
+
+/* Overlay */
+.overlay{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.85);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  text-align:center;
+}
+
+button{
+  margin-top:20px;
+  padding:12px 28px;
+  border:none;
+  border-radius:30px;
+  background:#ff4f81;
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+  box-shadow:0 0 20px #ff4f81;
+}
+
+#gameOver{display:none;}
+</style>
+</head>
+
+<body>
+
+<div id="ui">
+  💗 Score: <span id="score">0</span> |
+  ⏳ Time: <span id="time">30</span>
+</div>
+
+<div id="reward"></div>
+<div id="basket"></div>
+
+<div id="startScreen" class="overlay">
+  <h1>💖 Catch The Hearts 💖</h1>
+  <p>Every 10 hearts unlocks a reward 😉</p>
+  <button onclick="startGame()">Start Game</button>
+</div>
+
+<div id="gameOver" class="overlay">
+  <h2 id="finalText"></h2>
+  <button onclick="location.reload()">Play Again 💕</button>
+</div>
+
+<script>
+let score=0;
+let time=30;
+let gameActive=false;
+let heartSpawner;
+let timerInterval;
+
+const rewards={
+  10:"🤗 You unlocked: 1 Hug!",
+  20:"💋 You unlocked: 1 Kiss!",
+  30:"🌙 You unlocked: Late Night Date!",
+  40:"😳 Obsession Level Reached!",
+  50:"💖 You officially own me."
+};
+
+const basket=document.getElementById("basket");
+const scoreEl=document.getElementById("score");
+const timeEl=document.getElementById("time");
+const rewardBox=document.getElementById("reward");
+const startScreen=document.getElementById("startScreen");
+const gameOver=document.getElementById("gameOver");
+const finalText=document.getElementById("finalText");
+
+/* Move Basket */
+document.addEventListener("mousemove",e=>{
+  basket.style.left=(e.clientX-65)+"px";
+});
+document.addEventListener("touchmove",e=>{
+  basket.style.left=(e.touches[0].clientX-65)+"px";
+});
+
+/* Start Game */
+function startGame(){
+  startScreen.style.display="none";
+  gameActive=true;
+
+  heartSpawner=setInterval(createHeart,700);
+
+  timerInterval=setInterval(()=>{
+    time--;
+    timeEl.innerText=time;
+    if(time<=0){ endGame(); }
+  },1000);
+}
+
+/* Create Hearts */
+function createHeart(){
+  if(!gameActive) return;
+
+  const heart=document.createElement("div");
+  heart.classList.add("heart");
+  heart.innerHTML="💗";
+  heart.style.left=Math.random()*window.innerWidth+"px";
+  heart.style.top="-30px";
+  document.body.appendChild(heart);
+
+  let fall=setInterval(()=>{
+    if(!gameActive){
+      heart.remove();
+      clearInterval(fall);
+      return;
+    }
+
+    heart.style.top=(heart.offsetTop+6)+"px";
+
+    const heartRect=heart.getBoundingClientRect();
+    const basketRect=basket.getBoundingClientRect();
+
+    if(
+      heartRect.bottom>=basketRect.top &&
+      heartRect.left<basketRect.right &&
+      heartRect.right>basketRect.left
+    ){
+      score++;
+      scoreEl.innerText=score;
+
+      showPlusOne(heartRect.left,heartRect.top);
+
+      if(rewards[score]){
+        showReward(rewards[score]);
+      }
+
+      heart.remove();
+      clearInterval(fall);
+    }
+
+    if(heart.offsetTop>window.innerHeight){
+      heart.remove();
+      clearInterval(fall);
+    }
+
+  },20);
+}
+
+/* +1 animation */
+function showPlusOne(x,y){
+  const plus=document.createElement("div");
+  plus.classList.add("plusOne");
+  plus.innerHTML="+1 💗";
+  plus.style.left=x+"px";
+  plus.style.top=y+"px";
+  document.body.appendChild(plus);
+  setTimeout(()=>plus.remove(),800);
+}
+
+/* Reward popup */
+function showReward(text){
+  rewardBox.innerText=text;
+  rewardBox.style.display="block";
+  setTimeout(()=>{
+    rewardBox.style.display="none";
+  },2000);
+}
+
+/* End Game */
+function endGame(){
+  gameActive=false;
+  clearInterval(heartSpawner);
+  clearInterval(timerInterval);
+
+  gameOver.style.display="flex";
+  finalText.innerHTML="Final Score: 💗 "+score;
+}
+</script>
+
+</body>
+</html>

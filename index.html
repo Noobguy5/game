@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💖 Daily Dose of Me</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(-45deg,#ff6a88,#ff99ac,#fbc2eb,#a18cd1);
+  background-size:300% 300%;
+  animation:gradientShift 10s ease infinite;
+  overflow:hidden;
+  color:white;
+}
+
+@keyframes gradientShift{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+.card{
+  width:90%;
+  max-width:420px;
+  padding:35px;
+  border-radius:28px;
+  backdrop-filter:blur(25px);
+  background:rgba(255,255,255,0.15);
+  border:1px solid rgba(255,255,255,0.3);
+  box-shadow:0 25px 60px rgba(0,0,0,0.3);
+  text-align:center;
+  position:relative;
+}
+
+h1{
+  font-size:26px;
+  margin-bottom:8px;
+}
+
+.subtitle{
+  font-size:14px;
+  opacity:0.9;
+  margin-bottom:18px;
+}
+
+.counter{
+  font-size:12px;
+  opacity:0.8;
+  margin-bottom:15px;
+}
+
+.buttons{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin-bottom:20px;
+}
+
+button{
+  padding:12px;
+  border-radius:18px;
+  border:none;
+  cursor:pointer;
+  font-weight:600;
+  background:white;
+  color:#ff4f81;
+  box-shadow:0 8px 20px rgba(0,0,0,0.15);
+  transition:0.25s;
+}
+
+button:hover{
+  transform:translateY(-4px) scale(1.05);
+  background:#ffe6f0;
+}
+
+.message{
+  min-height:70px;
+  font-size:16px;
+  opacity:0;
+  transform:translateY(15px);
+  transition:0.4s;
+  padding:10px;
+}
+
+.message.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.hidden-btn{
+  position:absolute;
+  bottom:15px;
+  right:15px;
+  font-size:11px;
+  opacity:0.5;
+  cursor:pointer;
+}
+
+/* NEXT BUTTON */
+.next-btn{
+  display:inline-block;
+  margin-top:20px;
+  padding:12px 28px;
+  border-radius:30px;
+  background:#ff4f81;
+  color:white;
+  text-decoration:none;
+  font-weight:600;
+  box-shadow:0 0 20px #ff4f81;
+  transition:0.3s;
+}
+
+.next-btn:hover{
+  transform:scale(1.1);
+  background:#ff2f6d;
+}
+
+/* Falling hearts */
+.heart{
+  position:absolute;
+  font-size:20px;
+  animation:float 8s linear infinite;
+  opacity:0.7;
+}
+
+@keyframes float{
+  from{transform:translateY(100vh);}
+  to{transform:translateY(-10vh);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1>💖 Daily Dose of Me 💕</h1>
+  <div class="subtitle">What version of me do you need today? ✨</div>
+  <div class="counter">Dose #<span id="doseCount">0</span></div>
+
+  <div class="buttons">
+    <button onclick="showMessage('compliment')">💌 Compliment</button>
+    <button onclick="showMessage('joke')">😂 Joke</button>
+    <button onclick="showMessage('reassure')">🫶 Reassurance</button>
+    <button onclick="showMessage('thought')">🧠 Random Thought</button>
+  </div>
+
+  <div class="message" id="messageBox"></div>
+
+  <a href="hearts-game.html" class="next-btn">Next ➡️ Play Game 💗</a>
+
+  <div class="hidden-btn" onclick="emergency()">Emergency 💗</div>
+</div>
+
+<script>
+let dose=0;
+
+const messages={
+  compliment:[
+    "You’re my favourite notification.",
+    "You glow differently when you're happy.",
+    "Your smile is unfair to the rest of the world.",
+    "You make ordinary days feel special."
+  ],
+  joke:[
+    "I love you more than food. That’s serious.",
+    "You annoy me professionally.",
+    "You’re lucky I’m obsessed.",
+    "Cute but dramatic. Dangerous combo."
+  ],
+  reassure:[
+    "Relax. I’m not going anywhere.",
+    "You’re safe with me.",
+    "Even on bad days, I choose you.",
+    "You’re not too much. You’re just mine."
+  ],
+  thought:[
+    "I randomly miss you during normal moments.",
+    "You don’t even try and still win.",
+    "I wonder if you know how important you are.",
+    "You live in my head rent free."
+  ]
+};
+
+function showMessage(type){
+  dose++;
+  document.getElementById("doseCount").innerText=dose;
+
+  const box=document.getElementById("messageBox");
+  const randomText=messages[type][Math.floor(Math.random()*messages[type].length)];
+
+  box.classList.remove("show");
+  setTimeout(()=>{
+    box.innerText=randomText;
+    box.classList.add("show");
+  },200);
+}
+
+function emergency(){
+  const box=document.getElementById("messageBox");
+  box.innerText="In case you forgot: I’m proud of you. Always. 💗";
+  box.classList.add("show");
+}
+
+/* Falling pink hearts */
+for(let i=0;i<20;i++){
+  let heart=document.createElement("div");
+  heart.classList.add("heart");
+  heart.innerHTML="💗";
+  heart.style.left=Math.random()*100+"vw";
+  heart.style.animationDuration=(5+Math.random()*5)+"s";
+  heart.style.fontSize=(16+Math.random()*10)+"px";
+  document.body.appendChild(heart);
+}
+</script>
+
+</body>
+</html>
